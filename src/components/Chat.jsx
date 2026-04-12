@@ -42,12 +42,15 @@ export default function Chat({ onEnd, onNext, showToast }) {
 
   // Remote video — when remoteStream state changes, attach to video element
   useEffect(() => {
-    if (remoteRef.current && remoteStream) {
+    if (!remoteRef.current) return;
+    if (remoteStream) {
       console.log("[Chat] Attaching remote stream to video element");
       remoteRef.current.srcObject = remoteStream;
       remoteRef.current
         .play()
-        .catch((e) => console.warn("[Chat] Remote play failed:", e.message));
+        .catch((e) => console.warn("[Chat] play() failed:", e.message));
+    } else {
+      remoteRef.current.srcObject = null;
     }
   }, [remoteStream]);
 
@@ -205,23 +208,30 @@ export default function Chat({ onEnd, onNext, showToast }) {
       <div className="video-container">
         {/* Stranger */}
         <div className="video-pane">
-          {!remoteStream && (
-            <div className="video-placeholder">
-              <div className="avatar">👤</div>
-              <p>Waiting for video...</p>
-            </div>
-          )}
+          {/* Always render video — never hide it with display:none */}
           <video
             ref={remoteRef}
             autoPlay
             playsInline
             style={{
-              display: remoteStream ? "block" : "none",
               width: "100%",
               height: "100%",
               objectFit: "cover",
+              position: "absolute",
+              top: 0,
+              left: 0,
             }}
           />
+          {/* Show placeholder ON TOP until stream arrives */}
+          {!remoteStream && (
+            <div
+              className="video-placeholder"
+              style={{ position: "relative", zIndex: 2 }}
+            >
+              <div className="avatar">👤</div>
+              <p>Waiting for video...</p>
+            </div>
+          )}
           <div className="video-label">Stranger</div>
           <div className="reactions-bar">
             {REACTIONS.map((e) => (
