@@ -171,7 +171,26 @@ export function setCamEnabled(en) {
 
 // ── Queue ──────────────────────────────────────────────────────
 export function joinQueue(mode = "video") {
-  socket?.emit("join_queue", { mode });
+  const doEmit = () => {
+    console.log(
+      "[Socket] Emitting join_queue, mode:",
+      mode,
+      "socketId:",
+      socket?.id,
+    );
+    socket.emit("join_queue", { mode });
+  };
+
+  if (!socket) {
+    connect().then(() => {
+      if (socket.connected) doEmit();
+      else socket.once("connect", doEmit);
+    });
+  } else if (!socket.connected) {
+    socket.once("connect", doEmit);
+  } else {
+    doEmit();
+  }
 }
 export function leaveQueue() {
   socket?.emit("leave_queue");
