@@ -1,7 +1,7 @@
 // src/services/socket.js
 import { io } from "socket.io-client";
 
-export const SERVER_URL = "http://localhost:4000";
+export const SERVER_URL = "flash-meet-back-production.up.railway.app";
 
 let socket = null;
 let pc = null;
